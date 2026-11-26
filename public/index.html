@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B100F">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B7553'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial' font-weight='700' font-size='19' fill='%23fff'%3Ei%3C/text%3E%3C/svg%3E">
-<title>Imkon Studio</title>
-<meta name="description" content="Imkon — сайты, Telegram-боты, автоматизация и приложения для бизнеса.">
+<title>FourEM Studio</title>
+<meta name="description" content="FourEM — сайты, Telegram-боты, автоматизация и приложения для бизнеса.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=Onest:wght@400;500;600&display=swap">
@@ -60,6 +60,8 @@ header.nav.on-dark{background:color-mix(in srgb,var(--ink) 80%,transparent);bord
 .word .i{position:relative}
 .word .i::after{content:"";position:absolute;left:50%;top:.07em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:var(--jade);box-shadow:0 0 0 .07em var(--paper)}
 .on-dark .word .i::after{background:var(--mint);box-shadow:0 0 0 .07em var(--ink)}
+.word .em{color:var(--jade)}
+.on-dark .word .em{color:var(--mint)}
 .nav-links{display:flex;gap:28px}
 .nav-links a{text-decoration:none;font-size:15px;opacity:.65;transition:opacity .2s}
 .nav-links a:hover{opacity:1}
@@ -390,7 +392,7 @@ img{max-width:100%}
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
-    <a class="word" href="#top" aria-label="Imkon"><span class="i">ı</span>mkon</a>
+    <a class="word" href="#top" aria-label="FourEM">Four<span class="em">EM</span></a>
     <nav class="nav-links" aria-label="Main">
       <a href="#work" data-i="nav.work">Работы</a>
       <a href="#services" data-i="nav.services">Услуги</a>
@@ -503,7 +505,7 @@ img{max-width:100%}
 
 <footer>
   <div class="giant" id="giant" aria-hidden="true"></div>
-  <div class="wrap foot"><span data-i="foot"></span><span>© 2026 Imkon</span></div>
+  <div class="wrap foot"><span data-i="foot"></span><span>© 2026 FourEM</span></div>
 </footer>
 
 <script>
@@ -824,7 +826,7 @@ function render(){
   $('#incl').innerHTML=d.incl.map(x=>`<li>${esc(x)}</li>`).join('');
   const checked=$$('#chips input:checked').map(x=>+x.value);
   $('#chips').innerHTML=d.chips.map((c,i)=>`<label><input type="checkbox" id="chip-${i}" value="${i}"${checked.includes(i)?' checked':''}><span>${esc(c)}</span></label>`).join('');
-  $('#giant').innerHTML='imkon'.split('').map(c=>`<span>${c}</span>`).join('');
+  $('#giant').innerHTML='FourEM'.split('').map(c=>`<span>${c}</span>`).join('');
   $('#note').textContent='';
   fitAll();
   if(!reduce){heroLive(u);startScenes(u);botArt(u);}else{$$('[data-feed]').forEach(()=>{});}
