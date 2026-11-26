@@ -13,3 +13,16 @@
 
 Cloudflare Workers собирает сайт из ветки `main` автоматически: каждый пуш публикуется сам.
 Настройки в `wrangler.jsonc`, публикуется только папка `public/`.
+
+## Заявки в Telegram
+
+Форма на сайте отправляет заявку на `/api/lead`, а воркер (`src/worker.js`) пересылает её ботом в Telegram.
+Если бот не настроен или Telegram не ответил, форма копирует текст и открывает чат по нику `TELEGRAM`.
+
+Секреты задаются в Cloudflare: Workers & Pages → `imkon-site` → Settings → Variables and Secrets (тип Secret):
+
+- `BOT_TOKEN` — токен бота от @BotFather;
+- `CHAT_ID` — кому присылать заявки (несколько через запятую). Узнать свой: написать боту `/start`
+  и открыть `https://api.telegram.org/bot<токен>/getUpdates`, там `message.chat.id`.
+
+Токен в репозиторий не кладём.

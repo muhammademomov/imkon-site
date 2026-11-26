@@ -493,9 +493,11 @@ img{max-width:100%}
       </div>
       <form id="brief" novalidate>
         <div><label class="l" for="f-name" data-i="ct.name"></label><input type="text" id="f-name" autocomplete="name" data-ph="ct.name.ph"></div>
+        <div><label class="l" for="f-contact" data-i="ct.contact"></label><input type="text" id="f-contact" autocomplete="tel" data-ph="ct.contact.ph" required></div>
+        <input type="text" id="f-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div><span class="l" data-i="ct.need"></span><div class="chips" id="chips"></div></div>
         <div><label class="l" for="f-msg" data-i="ct.msg"></label><textarea id="f-msg" data-ph="ct.msg.ph"></textarea></div>
-        <div><a class="btn mint tg-link mag" id="sendBtn" href="#" target="_blank" rel="noopener"><span data-i="ct.send"></span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.2l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z"/></svg></a></div>
+        <div><button type="submit" class="btn mint mag" id="sendBtn"><span data-i="ct.send"></span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.2l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z"/></svg></button></div>
         <p class="note" id="note" role="status"></p>
         <textarea id="fallback" hidden readonly aria-label="Brief text"></textarea>
       </form>
@@ -527,9 +529,9 @@ ru:{
  'price.k':'Стоимость проекта','price.from':'от','price.cur':'сомони','price.cta':'Узнать точную цену',
  'price.text':'Цена зависит от объёма: сколько страниц и ролей, нужна ли оплата онлайн, интеграции и мобильное приложение. Точную сумму называем после брифа и не меняем её в процессе.',
  incl:['Дизайн под ваш бренд','Версия для телефонов','Панель управления','Помощь с доменом и хостингом'],
- 'ct.title':'Расскажите, что <em>мешает расти</em>','ct.sub':'Заполните пару полей и нажмите кнопку. Текст скопируется, а Telegram откроется в новой вкладке. Останется вставить и отправить.',
+ 'ct.title':'Расскажите, что <em>мешает расти</em>','ct.sub':'Заполните пару полей и нажмите кнопку. Заявка сразу придёт нам в Telegram, и мы напишем вам сами.',
  'ct.direct':'Или напишите сразу','ct.name':'Как вас зовут','ct.name.ph':'Имя','ct.need':'Что нужно','ct.msg':'Пара слов о задаче',
- 'ct.msg.ph':'Например: продаю одежду в Instagram, хочу сайт с каталогом и заказами','ct.send':'Отправить в Telegram',
+ 'ct.msg.ph':'Например: продаю одежду в Instagram, хочу сайт с каталогом и заказами','ct.send':'Отправить заявку','ct.contact':'Телефон или Telegram','ct.contact.ph':'+992 … или @username','ct.need.contact':'Укажите телефон или Telegram, чтобы мы могли ответить.','ct.sending':'Отправляем…','ct.sent':'Спасибо! Заявка отправлена, скоро свяжемся.',
  'ct.copied':'Текст скопирован. Вставьте его в чат Telegram.','ct.manual':'Скопируйте текст ниже и отправьте его в Telegram.',
  'ct.hello':'Здравствуйте! Хочу обсудить проект.','ct.l.name':'Имя','ct.l.need':'Нужно','ct.l.msg':'О задаче','ct.like':'Хочу такую же систему, как «{x}».',
  chips:['Сайт','Интернет-магазин','Telegram-бот','Автоматизация','Склад и учёт','Карго','Приложение'],
@@ -569,9 +571,9 @@ tj:{
  'price.k':'Арзиши лоиҳа','price.from':'аз','price.cur':'сомонӣ','price.cta':'Нархи дақиқро фаҳмед',
  'price.text':'Нарх аз ҳаҷм вобаста аст: шумораи саҳифаҳо ва нақшҳо, пардохти онлайн, пайвастшавӣ ба дигар системаҳо ва барномаи мобилӣ. Маблағи дақиқро баъд аз шиносоӣ мегӯем ва дар раванди кор тағйир намедиҳем.',
  incl:['Тарҳ мувофиқи бренди шумо','Версия барои телефон','Панели идора','Кӯмак бо домен ва хостинг'],
- 'ct.title':'Нақл кунед, ки чӣ <em>монеи рушд</em> аст','ct.sub':'Якчанд майдонро пур кунед ва тугмаро пахш кунед. Матн нусхабардорӣ мешавад ва Telegram дар варақаи нав кушода мешавад. Танҳо гузоштан ва фиристодан мемонад.',
+ 'ct.title':'Нақл кунед, ки чӣ <em>монеи рушд</em> аст','ct.sub':'Якчанд майдонро пур кунед ва тугмаро пахш кунед. Дархост фавран ба Telegram-и мо меояд ва мо худамон ба шумо менависем.',
  'ct.direct':'Ё фавран нависед','ct.name':'Номи шумо','ct.name.ph':'Ном','ct.need':'Чӣ лозим','ct.msg':'Якчанд сухан дар бораи вазифа',
- 'ct.msg.ph':'Масалан: дар Instagram либос мефурӯшам, сомона бо каталог ва фармоиш мехоҳам','ct.send':'Ба Telegram фиристодан',
+ 'ct.msg.ph':'Масалан: дар Instagram либос мефурӯшам, сомона бо каталог ва фармоиш мехоҳам','ct.send':'Фиристодани дархост','ct.contact':'Телефон ё Telegram','ct.contact.ph':'+992 … ё @username','ct.need.contact':'Телефон ё Telegram-ро нависед, то мо ҷавоб диҳем.','ct.sending':'Фиристода истодаем…','ct.sent':'Ташаккур! Дархост фиристода шуд, ба зудӣ дар тамос мешавем.',
  'ct.copied':'Матн нусхабардорӣ шуд. Онро ба чати Telegram гузоред.','ct.manual':'Матни зеринро нусхабардорӣ карда, ба Telegram фиристед.',
  'ct.hello':'Ассалому алайкум! Мехоҳам лоиҳаеро муҳокима кунам.','ct.l.name':'Ном','ct.l.need':'Лозим','ct.l.msg':'Дар бораи вазифа','ct.like':'Мехоҳам системае монанди «{x}».',
  chips:['Сомона','Мағозаи онлайн','Боти Telegram','Автоматикунонӣ','Анбор ва баҳисобгирӣ','Карго','Барнома'],
@@ -611,9 +613,9 @@ en:{
  'price.k':'Project cost','price.from':'from','price.cur':'TJS','price.cta':'Get an exact quote',
  'price.text':'Price depends on scope: pages and user roles, online payments, integrations and a mobile app. We quote a fixed sum after the brief and keep it.',
  incl:['Design in your brand','Mobile version','Admin panel','Help with domain and hosting'],
- 'ct.title':'Tell us what is <em>holding you back</em>','ct.sub':'Fill in a few fields and press the button. The text is copied and Telegram opens in a new tab. Paste it and send.',
+ 'ct.title':'Tell us what is <em>holding you back</em>','ct.sub':'Fill in a few fields and press the button. Your request reaches us on Telegram instantly and we will write back.',
  'ct.direct':'Or write straight away','ct.name':'Your name','ct.name.ph':'Name','ct.need':'What you need','ct.msg':'A few words about the task',
- 'ct.msg.ph':'For example: I sell clothes on Instagram and want a site with a catalogue and orders','ct.send':'Send via Telegram',
+ 'ct.msg.ph':'For example: I sell clothes on Instagram and want a site with a catalogue and orders','ct.send':'Send request','ct.contact':'Phone or Telegram','ct.contact.ph':'+992 … or @username','ct.need.contact':'Add a phone or Telegram so we can reply.','ct.sending':'Sending…','ct.sent':'Thank you! Request sent, we will be in touch soon.',
  'ct.copied':'Text copied. Paste it into the Telegram chat.','ct.manual':'Copy the text below and send it on Telegram.',
  'ct.hello':'Hello! I would like to discuss a project.','ct.l.name':'Name','ct.l.need':'Need','ct.l.msg':'About','ct.like':'I want a system like “{x}”.',
  chips:['Website','Online store','Telegram bot','Automation','Inventory','Cargo','App'],
@@ -919,13 +921,27 @@ $$('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lan
 const tgUrl='https://t.me/'+TELEGRAM;
 $$('.tg-link').forEach(a=>a.href=tgUrl);
 $('#tgHandle').textContent='@'+TELEGRAM;
-$('#sendBtn').addEventListener('click',()=>{
-  const d=I18N[lang];const name=$('#f-name').value.trim();const need=$$('#chips input:checked').map(x=>d.chips[+x.value]).join(', ');const msg=$('#f-msg').value.trim();
-  const text=[d['ct.hello'],name&&`${d['ct.l.name']}: ${name}`,need&&`${d['ct.l.need']}: ${need}`,msg&&`${d['ct.l.msg']}: ${msg}`].filter(Boolean).join('\n');
-  const note=$('#note'),fb=$('#fallback');const manual=()=>{note.textContent=d['ct.manual'];fb.value=text;fb.hidden=false;fb.select();};
-  try{navigator.clipboard.writeText(text).then(()=>{note.textContent=d['ct.copied'];fb.hidden=true;},manual);}catch(e){manual();}
+$('#brief').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d=I18N[lang],btn=$('#sendBtn'),note=$('#note'),fb=$('#fallback');
+  const name=$('#f-name').value.trim(),contact=$('#f-contact').value.trim(),msg=$('#f-msg').value.trim();
+  const need=$$('#chips input:checked').map(x=>d.chips[+x.value]).join(', ');
+  if(!contact){note.textContent=d['ct.need.contact'];$('#f-contact').focus();return;}
+  btn.disabled=true;note.textContent=d['ct.sending'];
+  try{
+    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,contact,need,msg,lang,website:$('#f-web').value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw 0;
+    note.textContent=d['ct.sent'];if(fb)fb.hidden=true;
+    $('#f-msg').value='';$$('#chips input:checked').forEach(x=>x.checked=false);
+  }catch(err){
+    // Fallback: copy the text and open Telegram, as before.
+    const text=[d['ct.hello'],name&&`${d['ct.l.name']}: ${name}`,`${d['ct.contact']}: ${contact}`,need&&`${d['ct.l.need']}: ${need}`,msg&&`${d['ct.l.msg']}: ${msg}`].filter(Boolean).join('\n');
+    const manual=()=>{note.textContent=d['ct.manual'];if(fb){fb.value=text;fb.hidden=false;fb.select();}};
+    try{navigator.clipboard.writeText(text).then(()=>{note.textContent=d['ct.copied'];},manual);}catch(e2){manual();}
+    window.open(tgUrl,'_blank','noopener');
+  }finally{btn.disabled=false;}
 });
-$('#brief').addEventListener('submit',e=>e.preventDefault());
 
 /* price counter */
 const amt=$('#amt');let counted=false;
