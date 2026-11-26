@@ -646,7 +646,7 @@ en:{
 
 /* ================= helpers ================= */
 let lang='ru';
-try{const s=localStorage.getItem('imkon-lang'); if(s&&I18N[s]) lang=s;}catch(e){}
+try{const s=localStorage.getItem('fourem-lang'); if(s&&I18N[s]) lang=s;}catch(e){}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString(lang==='en'?'en-US':'ru-RU').replace(/[  ]/g,' ');
@@ -917,7 +917,7 @@ if(fine&&!reduce){
   (function lp(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(lp)})();
 }
 
-$$('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('imkon-lang',lang)}catch(e){}active=-1;render()}));
+$$('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('fourem-lang',lang)}catch(e){}active=-1;render()}));
 const tgUrl='https://t.me/'+TELEGRAM;
 $$('.tg-link').forEach(a=>a.href=tgUrl);
 $('#tgHandle').textContent='@'+TELEGRAM;

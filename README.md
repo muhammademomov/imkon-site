@@ -19,10 +19,16 @@ Cloudflare Workers собирает сайт из ветки `main` автома
 Форма на сайте отправляет заявку на `/api/lead`, а воркер (`src/worker.js`) пересылает её ботом в Telegram.
 Если бот не настроен или Telegram не ответил, форма копирует текст и открывает чат по нику `TELEGRAM`.
 
-Секреты задаются в Cloudflare: Workers & Pages → `imkon-site` → Settings → Variables and Secrets (тип Secret):
+Секреты задаются в Cloudflare: Workers & Pages → воркер сайта → Settings → Variables and Secrets (тип Secret):
 
 - `BOT_TOKEN` — токен бота от @BotFather;
 - `CHAT_ID` — кому присылать заявки (несколько через запятую). Узнать свой: написать боту `/start`
   и открыть `https://api.telegram.org/bot<токен>/getUpdates`, там `message.chat.id`.
 
 Токен в репозиторий не кладём.
+
+## Бот @FourEM_bot
+
+Клиент пишет боту — сообщение приходит владельцу (`CHAT_ID`) с меткой `#id…`.
+Владелец отвечает на него (Reply) — ответ уходит клиенту от имени бота.
+После добавления секретов один раз откройте `https://<сайт>/api/tg/setup`, чтобы подключить бота к сайту.
