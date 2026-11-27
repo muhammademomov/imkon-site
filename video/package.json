@@ -3,7 +3,10 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render FourEMIntro out/fourem-intro.mp4"
+    "audio": "python3 audio/make_audio.py audio/vo public/audio",
+    "frames": "remotion render src/index.ts FourEMPromo out/frames --sequence --image-format=png --gl=swangle --concurrency=1",
+    "check": "python3 audio/find_glitches.py out/frames",
+    "encode": "ffmpeg -y -framerate 30 -i out/frames/element-%04d.png -i public/audio/soundtrack.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 256k -shortest -movflags +faststart out/fourem-promo.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.250",

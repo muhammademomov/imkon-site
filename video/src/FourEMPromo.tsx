@@ -31,7 +31,7 @@ const whip = (f: number, L: number, dirIn = 1, dirOut = 1): React.CSSProperties 
   const x = inP * 1100 * dirIn - outP * 1100 * dirOut;
   const blur = (inP + outP) * 26;
   const skew = (inP * dirIn - outP * dirOut) * -12;
-  return { transform: `translateX(${x}px) skewX(${skew}deg)`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined };
+  return { transform: `translateX(${x}px) skewX(${skew}deg)`, opacity: 1 - Math.min(0.6, blur / 40) };
 };
 
 /* ================= global layers ================= */
@@ -42,11 +42,11 @@ const Background: React.FC = () => {
   const live = lerp(f, 170, 200, 0.35, 1);
   return (
     <AbsoluteFill style={{ background: C.ink, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', width: 1500, height: 1500, left: -560 + Math.sin(a) * 160, top: -420 + Math.cos(a * 0.8) * 200, background: `radial-gradient(circle, ${C.jade}${Math.round(live * 140).toString(16).padStart(2, '0')} 0%, transparent 60%)`, filter: 'blur(30px)' }} />
-      <div style={{ position: 'absolute', width: 1300, height: 1300, right: -600 + Math.cos(a * 0.7) * 160, bottom: -380 + Math.sin(a * 0.9) * 200, background: `radial-gradient(circle, ${C.mint}${Math.round(live * 70).toString(16).padStart(2, '0')} 0%, transparent 62%)`, filter: 'blur(40px)' }} />
-      <div style={{ position: 'absolute', width: 900, height: 900, left: 300 + Math.sin(a * 1.3) * 260, top: 900 + Math.cos(a * 1.1) * 300, background: `radial-gradient(circle, ${C.gold}${Math.round(live * 30).toString(16).padStart(2, '0')} 0%, transparent 60%)`, filter: 'blur(40px)' }} />
+      <div style={{ position: 'absolute', width: 1500, height: 1500, left: -560 + Math.sin(a) * 160, top: -420 + Math.cos(a * 0.8) * 200, background: `radial-gradient(circle, ${C.jade}${Math.round(live * 140).toString(16).padStart(2, '0')} 0%, transparent 60%)` }} />
+      <div style={{ position: 'absolute', width: 1300, height: 1300, right: -600 + Math.cos(a * 0.7) * 160, bottom: -380 + Math.sin(a * 0.9) * 200, background: `radial-gradient(circle, ${C.mint}${Math.round(live * 70).toString(16).padStart(2, '0')} 0%, transparent 62%)` }} />
+      <div style={{ position: 'absolute', width: 900, height: 900, left: 300 + Math.sin(a * 1.3) * 260, top: 900 + Math.cos(a * 1.1) * 300, background: `radial-gradient(circle, ${C.gold}${Math.round(live * 30).toString(16).padStart(2, '0')} 0%, transparent 60%)` }} />
       {/* perspective floor grid */}
-      <div style={{ position: 'absolute', left: -1000, right: -1000, bottom: -200, height: 1100, transform: 'perspective(700px) rotateX(68deg)', transformOrigin: 'bottom', backgroundImage: `linear-gradient(${C.mint}22 2px, transparent 2px), linear-gradient(90deg, ${C.mint}22 2px, transparent 2px)`, backgroundSize: '120px 120px', backgroundPosition: `0 ${(f * 4) % 120}px`, maskImage: 'linear-gradient(to top, black 10%, transparent 90%)', WebkitMaskImage: 'linear-gradient(to top, black 10%, transparent 90%)', opacity: live }} />
+      <div style={{ position: 'absolute', left: -1000, right: -1000, bottom: -200, height: 1100, transform: 'perspective(700px) rotateX(68deg)', transformOrigin: 'bottom', backgroundImage: `linear-gradient(${C.mint}22 2px, transparent 2px), linear-gradient(90deg, ${C.mint}22 2px, transparent 2px)`, backgroundSize: '120px 120px', backgroundPosition: `0 ${(f * 4) % 120}px`, opacity: live * 0.6 }} />
       <Particles />
     </AbsoluteFill>
   );
@@ -62,7 +62,7 @@ const Particles: React.FC = () => {
         const speed = 0.6 + z * 2.4;
         const y = ((random(`y${i}`) * 2100 - f * speed) % 2100 + 2100) % 2100 - 90;
         const s = 2 + z * 6;
-        return <div key={i} style={{ position: 'absolute', left: x + Math.sin(f / 40 + i) * 20, top: y, width: s, height: s, borderRadius: s, background: i % 5 === 0 ? C.gold : C.mint, opacity: 0.15 + z * 0.45, filter: `blur(${(1 - z) * 2}px)` }} />;
+        return <div key={i} style={{ position: 'absolute', left: x + Math.sin(f / 40 + i) * 20, top: y, width: s, height: s, borderRadius: s, background: i % 5 === 0 ? C.gold : C.mint, opacity: 0.15 + z * 0.45 }} />;
       })}
     </AbsoluteFill>
   );
@@ -105,7 +105,7 @@ const Slash: React.FC<{ at: number }> = ({ at }) => {
   const p = interpolate(f, [-6, 8], [-1, 1], CL);
   return (
     <AbsoluteFill style={{ pointerEvents: 'none', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: -600 + p * 1600, top: -400, width: 260, height: 2800, transform: 'rotate(18deg)', background: `linear-gradient(90deg, transparent, ${C.mint}cc, ${C.white}, ${C.mint}cc, transparent)`, filter: 'blur(6px)', opacity: 1 - Math.abs(p) * 0.6 }} />
+      <div style={{ position: 'absolute', left: -600 + p * 1600, top: -400, width: 260, height: 2800, transform: 'rotate(18deg)', background: `linear-gradient(90deg, transparent, ${C.mint}cc, ${C.white}, ${C.mint}cc, transparent)`, opacity: 1 - Math.abs(p) * 0.6 }} />
     </AbsoluteFill>
   );
 };
@@ -151,13 +151,13 @@ const Captions: React.FC = () => {
 
 /* ================= shared UI bits ================= */
 const Glass: React.FC<{ style?: React.CSSProperties; children?: React.ReactNode }> = ({ style, children }) => (
-  <div style={{ background: 'linear-gradient(160deg, #1d2925ee, #101715ee)', border: `2px solid ${C.mint}33`, borderRadius: 36, boxShadow: `0 50px 120px rgba(0,0,0,.6), inset 0 1px 0 ${C.mint}33`, overflow: 'hidden', position: 'relative', ...style }}>
+  <div style={{ background: 'linear-gradient(160deg, #1d2925ee, #101715ee)', border: `2px solid ${C.mint}33`, borderRadius: 36, boxShadow: `0 30px 60px rgba(0,0,0,.55), inset 0 1px 0 ${C.mint}33`, overflow: 'hidden', position: 'relative', ...style }}>
     {children}
   </div>
 );
 
 const Phone: React.FC<{ style?: React.CSSProperties; children?: React.ReactNode; w?: number; h?: number }> = ({ style, children, w = 430, h = 880 }) => (
-  <div style={{ width: w, height: h, borderRadius: 70, background: '#050807', padding: 14, boxShadow: `0 60px 140px rgba(0,0,0,.7), 0 0 0 3px ${C.ink3}, 0 0 80px ${C.jade}44`, position: 'relative', ...style }}>
+  <div style={{ width: w, height: h, borderRadius: 70, background: '#050807', padding: 14, boxShadow: `0 30px 70px rgba(0,0,0,.65), 0 0 0 3px ${C.ink3}`, position: 'relative', ...style }}>
     <div style={{ width: '100%', height: '100%', borderRadius: 58, background: C.ink2, overflow: 'hidden', position: 'relative' }}>
       <div style={{ position: 'absolute', top: 16, left: '50%', marginLeft: -60, width: 120, height: 34, borderRadius: 17, background: '#000', zIndex: 5 }} />
       {children}
