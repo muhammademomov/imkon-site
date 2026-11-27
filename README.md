@@ -22,7 +22,7 @@ Cloudflare Workers собирает сайт из ветки `main` автома
 Секреты задаются в Cloudflare: Workers & Pages → воркер сайта → Settings → Variables and Secrets (тип Secret):
 
 - `BOT_TOKEN` — токен бота от @BotFather;
-- `CHAT_ID` — кому присылать заявки (несколько через запятую). Узнать свой: написать боту `/start`
+- `CHAT_ID` — кому присылать заявки (несколько через запятую); задан в `wrangler.jsonc` → `vars`. Узнать свой: написать боту `/start`
   и открыть `https://api.telegram.org/bot<токен>/getUpdates`, там `message.chat.id`.
 
 Токен в репозиторий не кладём.

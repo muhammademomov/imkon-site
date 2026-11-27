@@ -2,6 +2,9 @@
   "name": "imkon-site",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  "vars": {
+    "CHAT_ID": "734017395"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
