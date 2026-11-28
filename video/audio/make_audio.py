@@ -12,14 +12,24 @@ from scipy.signal import resample_poly, butter, sosfilt
 SR = 44100
 BPM = 120
 BEAT = 60 / BPM
-TOTAL = 36.0
 rng = np.random.default_rng(7)
 
-# voiceover start times (s) — keep in sync with src/timeline.ts
-VO_AT = [0.45, 6.30, 10.60, 12.60, 15.10, 18.60, 21.60, 24.70, 29.80]
-# scene cuts (whoosh) and impacts
-CUTS = [10.5, 12.5, 15.0, 18.5, 21.5, 24.5]
-IMPACTS = [6.0, 29.5]
+# All timing comes from src/timeline.json (written by prepare_voice.py).
+import json, os
+TL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'timeline.json')))
+FPS = TL['fps']
+TOTAL = TL['total'] / FPS
+SCN = {k: v[0] / FPS for k, v in TL['scenes'].items()}
+VO_AT = [l['at'] for l in TL['vo']]
+CUTS = [SCN[k] for k in ('sites', 'store', 'bot', 'auto', 'apps', 'process')]
+DROP = SCN['brand']
+PROC = SCN['process']
+CTA = SCN['cta']
+FINAL = CTA + 195 / FPS          # final hit (matches Cta component)
+IMPACTS = [DROP, CTA]
+# beat grid anchored on the drop, so the drop and every bar land on a beat
+grid = lambda t: DROP + round((t - DROP) / BEAT) * BEAT
+PROC_G, CTA_G, FINAL_G = grid(PROC), grid(CTA), grid(FINAL)
 
 N = int(TOTAL * SR)
 t_all = np.arange(N) / SR
@@ -187,103 +197,105 @@ drums = np.zeros(N)
 # progression (A minor): Am  F  C  G   — one chord per bar (4 beats = 2 s)
 prog = [(57, [57, 60, 64]), (53, [53, 57, 60]), (48, [55, 60, 64]), (55, [55, 59, 62])]
 
-# Intro 0–6 s: tension — ticking hats, low pad, heartbeat kick, riser into the drop
-music += 0  # placeholder for clarity
-place(music, pad([note(45), note(52), note(57)], 6.2, 900), 0.0, 0.8)
-b = 0.0
-while b < 6.0:
+# Intro: tension — ticking hats, low pad, heartbeat kick, riser into the drop
+place(music, pad([note(45), note(52), note(57)], DROP + 0.2, 900), 0.0, 0.8)
+b = DROP - BEAT * int(DROP / BEAT)
+k = 0
+while b < DROP - 1e-6:
     place(drums, hat() * 0.8, b + BEAT / 2)
-    if int(round(b / BEAT)) % 2 == 0:
+    if k % 2 == 0:
         place(drums, kick(0.6) * 0.6, b)
     b += BEAT
-place(music, riser(3.0), 3.0, 0.9)
+    k += 1
+place(music, riser(3.0), DROP - 3.0, 0.9)
 
-# Main 6–24.5 s: full groove
-b = 6.0
-bar = 0
-while b < 24.5 - 1e-6:
+
+def groove(start, end, full=True):
+    b, bar = start, 0
+    while b < end - 1e-6:
+        root, chord = prog[bar % 4]
+        for k in range(4):
+            tb = b + k * BEAT
+            if tb >= end - 1e-6:
+                break
+            if full:
+                place(drums, kick(), tb)
+                if k in (1, 3):
+                    place(drums, clap(), tb)
+                place(drums, hat(), tb + BEAT / 2)
+                place(drums, hat() * 0.5, tb + BEAT / 4)
+                place(drums, hat() * 0.5, tb + 3 * BEAT / 4)
+                place(music, bass(note(root - 12), BEAT * 0.45), tb + BEAT / 2)
+                place(music, bass(note(root - 12), BEAT * 0.3), tb)
+            else:
+                if k in (0, 2):
+                    place(drums, kick(0.8) * 0.8, tb)
+                place(drums, hat(), tb + BEAT / 2)
+                place(music, pluck(note(chord[k % 3] + 24)), tb, 0.9)
+        seg = min(4 * BEAT, end - b)
+        if full:
+            place(music, pad([note(n + 12) for n in chord], seg, 2400), b, 0.55)
+            place(music, stab([note(n + 12) for n in chord]), b + 1.5 * BEAT, 0.8)
+            if b + 3.5 * BEAT < end:
+                place(music, stab([note(n + 12) for n in chord]), b + 3.5 * BEAT, 0.6)
+            for k, n in enumerate(chord + [chord[1] + 12]):
+                if b + k * BEAT / 2 + 2 * BEAT < end:
+                    place(music, pluck(note(n + 24)), b + k * BEAT / 2 + 2 * BEAT, 0.7)
+        else:
+            place(music, pad([note(n + 12) for n in chord], seg, 3000), b, 0.6)
+            place(music, bass(note(root - 12), seg * 0.9), b, 0.7)
+        b += 4 * BEAT
+        bar += 1
+
+
+groove(DROP, PROC_G, True)          # main groove under the services
+groove(PROC_G, CTA_G, False)        # lighter under "how we work"
+place(music, riser(2.0), CTA_G - 2.0, 0.7)
+
+# CTA: big chords + groove up to the final hit
+b, bar = CTA_G, 0
+while b < FINAL_G - 1e-6:
     root, chord = prog[bar % 4]
     for k in range(4):
         tb = b + k * BEAT
-        if tb >= 24.5:
-            break
-        place(drums, kick(), tb)
-        if k in (1, 3):
-            place(drums, clap(), tb)
-        place(drums, hat(), tb + BEAT / 2)
-        place(drums, hat() * 0.5, tb + BEAT / 4)
-        place(drums, hat() * 0.5, tb + 3 * BEAT / 4)
-        # offbeat bass
-        place(music, bass(note(root - 12), BEAT * 0.45), tb + BEAT / 2)
-        place(music, bass(note(root - 12), BEAT * 0.3), tb)
-    place(music, pad([note(n + 12) for n in chord], 2.0, 2400), b, 0.55)
-    # stabs on the "and" of 2 and 4
-    place(music, stab([note(n + 12) for n in chord]), b + 1.5 * BEAT, 0.8)
-    place(music, stab([note(n + 12) for n in chord]), b + 3.5 * BEAT, 0.6)
-    # little arpeggio
-    for k, n in enumerate(chord + [chord[1] + 12]):
-        place(music, pluck(note(n + 24)), b + k * BEAT / 2 + 2 * BEAT, 0.7)
-    b += 4 * BEAT
-    bar += 1
-
-# Process 24.5–29.5 s: lighter — kick on 1 and 3, hats, pad; riser into the CTA
-b = 24.5
-bar = 0
-while b < 29.5 - 1e-6:
-    root, chord = prog[bar % 4]
-    for k in range(4):
-        tb = b + k * BEAT
-        if tb >= 29.5:
-            break
-        if k in (0, 2):
-            place(drums, kick(0.8) * 0.8, tb)
-        place(drums, hat(), tb + BEAT / 2)
-        place(music, pluck(note(chord[k % 3] + 24)), tb, 0.9)
-    place(music, pad([note(n + 12) for n in chord], 2.0, 3000), b, 0.6)
-    place(music, bass(note(root - 12), 1.8), b, 0.7)
-    b += 4 * BEAT
-    bar += 1
-place(music, riser(2.0), 27.5, 0.7)
-
-# CTA 29.5–36 s: big chords, groove, final hit and tail
-b = 29.5
-bar = 0
-while b < 34.5 - 1e-6:
-    root, chord = prog[bar % 4]
-    for k in range(4):
-        tb = b + k * BEAT
-        if tb >= 34.5:
+        if tb >= FINAL_G - 1e-6:
             break
         place(drums, kick(), tb)
         if k in (1, 3):
             place(drums, clap(), tb)
         place(drums, hat(), tb + BEAT / 2)
         place(music, bass(note(root - 12), BEAT * 0.45), tb + BEAT / 2)
-    place(music, pad([note(n + 12) for n in chord] + [note(chord[0] + 24)], 2.0, 3200), b, 0.6)
+    place(music, pad([note(n + 12) for n in chord] + [note(chord[0] + 24)], min(2.0, FINAL_G - b), 3200), b, 0.6)
     b += 4 * BEAT
     bar += 1
-place(music, pad([note(57), note(60), note(64), note(69)], 3.0, 2000), 34.5, 0.9)
-place(drums, kick(1.2), 34.5)
+place(music, pad([note(57), note(60), note(64), note(69)], TOTAL - FINAL_G, 2000), FINAL_G, 0.9)
+place(drums, kick(1.2), FINAL_G)
 
-# ---------------- sfx ----------------
+# ---------------- sfx (synced to on-screen events, see FourEMPromo.tsx) ----------------
 sfx = np.zeros(N)
 for c in CUTS:
     place(sfx, whoosh(0.55), c - 0.3, 0.9)
 for im in IMPACTS:
     place(sfx, impact(), im, 1.0)
-place(sfx, impact() * 0.7, 34.5)
-# chaos notifications in the intro
-for k, tt in enumerate(np.linspace(0.6, 5.4, 14)):
-    place(sfx, ding(1100 + 180 * (k % 4)), tt + rng.random() * 0.1, 0.8)
-# UI pops / clicks in the service scenes
-for tt in [11.0, 11.4, 11.8, 13.0, 13.3, 13.6, 14.2, 15.5, 16.4, 17.3, 19.0, 19.5, 20.0, 22.0, 22.4, 22.8]:
+place(sfx, impact() * 0.7, FINAL_G)
+# chaos notifications: one per card (cards pop at frame 18 + i*13)
+for k in range(12):
+    place(sfx, ding(1100 + 180 * (k % 4)), (18 + k * 13) / FPS, 0.8)
+F = lambda scene, frame: SCN[scene] + frame / FPS
+ev_pop = [F('sites', 8), F('sites', 18), F('store', 4), F('store', 36), F('store', 58),
+          F('bot', 4), F('bot', 24), F('bot', 70), F('auto', 4), F('auto', 10), F('auto', 56)]
+ev_click = [F('sites', 33), F('store', 17), F('bot', 51)]
+ev_ding = [F('sites', 38), F('store', 60), F('bot', 72)]
+for tt in ev_pop:
     place(sfx, pop(800 + rng.random() * 600), tt, 0.9)
-for tt in [11.9, 14.0, 17.6]:
+for tt in ev_click:
     place(sfx, click(), tt, 1.0)
-# process ticks (on beats as steps light up)
-for k in range(5):
-    place(sfx, pop(1200 + k * 120), 25.2 + k * 0.85, 1.0)
-place(sfx, whoosh(0.8), 29.0, 0.7)
+for tt in ev_ding:
+    place(sfx, ding(1560), tt, 0.9)
+place(sfx, whoosh(0.7, up=True), F('apps', 0), 0.5)
+# process steps light up
+for k, fr in enumerate([12, 40, 68, 96, 142]):
+    place(sfx, pop(1200 + k * 120), F('process', fr), 1.0)
 
 # ---------------- voice ----------------
 vo = np.zeros(N)
@@ -295,10 +307,7 @@ for i, at in enumerate(VO_AT, start=1):
     if sr != SR:
         g = np.gcd(sr, SR)
         x = resample_poly(x, SR // g, sr // g)
-    x = hp(x, 90)
-    # gentle presence boost + soft compression
-    x = x + 0.35 * sosfilt(butter(2, [2500, 6000], 'band', fs=SR, output='sos'), x)
-    x = np.tanh(x * 2.2) / np.tanh(2.2)
+    x = hp(x, 70)  # voice is already cleaned in prepare_voice.py
     place(vo, x, at, 0.95)
 
 # ducking: music sits lower under the voice

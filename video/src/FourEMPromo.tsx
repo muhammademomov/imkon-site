@@ -12,7 +12,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { BODY, C, DISPLAY } from './theme';
-import { BEAT, SC, WORDS } from './timeline';
+import { BEAT, BRAND_ROUTINE, BRAND_SYSTEM, CTA_BTN, CTA_FINAL, CTA_TAG1, CTA_TAG2, PROCESS_STEPS, SC, WORDS } from './timeline';
 
 /* ================= helpers ================= */
 const CL = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -285,9 +285,9 @@ const Brand: React.FC = () => {
   const sweep = lerp(f, 26, 56, -0.3, 1.3, Easing.inOut(Easing.cubic));
   const out = interpolate(f, [L - 8, L], [0, 1], { ...CL, easing: EI });
   const orbitIn = lerp(f, 18, 50);
-  const conv = lerp(f, 62, 80); // "рутину"
-  const strike = lerp(f, 76, 88);
-  const sys = sp(f - 84, fps, 11, 200);
+  const conv = lerp(f, BRAND_ROUTINE - 8, BRAND_ROUTINE + 8); // "рутину"
+  const strike = lerp(f, BRAND_SYSTEM - 12, BRAND_SYSTEM - 2);
+  const sys = sp(f - BRAND_SYSTEM, fps, 11, 200);
   const Word = ({ dx = 0, dy = 0, color = C.white, blend }: { dx?: number; dy?: number; color?: string; blend?: boolean }) => (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', transform: `translate(${dx}px, ${dy}px)`, mixBlendMode: blend ? 'screen' : undefined }}>
       {letters.map((ch, i) => {
@@ -688,7 +688,7 @@ const Process: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const L = len(SC.process);
-  const stepAt = (i: number) => 21 + i * 25.5;
+  const stepAt = (i: number) => PROCESS_STEPS[i];
   const active = STEPS.reduce((a, _, i) => (f >= stepAt(i) ? i : a), -1);
   const gap = 520;
   const camX = -interpolate(f, STEPS.map((_, i) => stepAt(i)), STEPS.map((_, i) => i * gap), { ...CL, easing: Easing.inOut(Easing.cubic) });
@@ -733,11 +733,11 @@ const Cta: React.FC = () => {
   const { fps } = useVideoConfig();
   const L = len(SC.cta);
   const logo = sp(f, fps, 11, 140);
-  const finalHit = sp(f - 150, fps, 8, 260);
-  const hitScale = f >= 150 ? 1 + 0.12 * (1 - finalHit) : 1;
-  const tag1 = lerp(f, 30, 44);
-  const tag2 = lerp(f, 52, 66);
-  const btn = sp(f - 92, fps, 10, 200);
+  const finalHit = sp(f - CTA_FINAL, fps, 8, 260);
+  const hitScale = f >= CTA_FINAL ? 1 + 0.12 * (1 - finalHit) : 1;
+  const tag1 = lerp(f, CTA_TAG1, CTA_TAG1 + 14);
+  const tag2 = lerp(f, CTA_TAG2, CTA_TAG2 + 14);
+  const btn = sp(f - CTA_BTN, fps, 10, 200);
   const beatK = (f % BEAT) / BEAT;
   const end = lerp(f, L - 18, L, 0, 1);
   return (
@@ -754,15 +754,15 @@ const Cta: React.FC = () => {
         <div style={{ color: C.mint, clipPath: `inset(0 ${100 - tag2 * 100}% 0 0)` }}>Меньше ручной работы.</div>
       </div>
       <div style={{ position: 'absolute', top: 1290, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30 }}>
-        <div style={{ position: 'relative', padding: '34px 64px', borderRadius: 999, background: C.mint, color: C.ink, fontFamily: BODY, fontWeight: 700, fontSize: 52, display: 'flex', alignItems: 'center', gap: 22, transform: `scale(${(0.5 + 0.5 * btn) * (1 + 0.04 * Math.exp(-beatK * 6) * (f > 92 ? 1 : 0))})`, opacity: btn, boxShadow: `0 0 ${60 + 40 * Math.exp(-beatK * 5)}px ${C.mint}88` }}>
-          {f > 100 && [0, 1].map((k) => {
-            const r = (((f - 100) / 30 + k * 0.5) % 1);
+        <div style={{ position: 'relative', padding: '34px 64px', borderRadius: 999, background: C.mint, color: C.ink, fontFamily: BODY, fontWeight: 700, fontSize: 52, display: 'flex', alignItems: 'center', gap: 22, transform: `scale(${(0.5 + 0.5 * btn) * (1 + 0.04 * Math.exp(-beatK * 6) * (f > CTA_BTN ? 1 : 0))})`, opacity: btn, boxShadow: `0 0 ${60 + 40 * Math.exp(-beatK * 5)}px ${C.mint}88` }}>
+          {f > CTA_BTN + 8 && [0, 1].map((k) => {
+            const r = (((f - CTA_BTN - 8) / 30 + k * 0.5) % 1);
             return <div key={k} style={{ position: 'absolute', inset: -r * 60, borderRadius: 999, border: `4px solid ${C.mint}`, opacity: 1 - r }} />;
           })}
           <svg width={52} height={52} viewBox="0 0 24 24" fill={C.ink}><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.2l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z" /></svg>
           @FourEM_bot
         </div>
-        <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 40, color: C.paper, opacity: lerp(f, 110, 124) }}>fourem.tj · Таджикистан · США</div>
+        <div style={{ fontFamily: BODY, fontWeight: 500, fontSize: 40, color: C.paper, opacity: lerp(f, CTA_BTN + 18, CTA_BTN + 32) }}>fourem.tj · Таджикистан · США</div>
       </div>
     </AbsoluteFill>
   );
@@ -772,7 +772,7 @@ const Cta: React.FC = () => {
 const S = (s: readonly [number, number]) => ({ from: s[0], durationInFrames: s[1] - s[0] });
 
 export const FourEMPromo: React.FC = () => {
-  const punch = useBeatPunch(SC.brand[0], SC.process[0]) * useBeatPunch(SC.cta[0], SC.cta[0] + 150);
+  const punch = useBeatPunch(SC.brand[0], SC.process[0]) * useBeatPunch(SC.cta[0], SC.cta[0] + CTA_FINAL);
   const f = useCurrentFrame();
   const showCaptions = f < SC.cta[0];
   return (
@@ -793,7 +793,7 @@ export const FourEMPromo: React.FC = () => {
       {[SC.sites[0], SC.store[0], SC.bot[0], SC.auto[0], SC.apps[0], SC.process[0]].map((at) => <Slash key={at} at={at} />)}
       <Impact at={SC.brand[0]} />
       <Impact at={SC.cta[0]} />
-      <Impact at={SC.cta[0] + 150} color={C.mint} />
+      <Impact at={SC.cta[0] + CTA_FINAL} color={C.mint} />
       {showCaptions && <Captions />}
       <Grain />
     </AbsoluteFill>
