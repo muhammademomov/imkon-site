@@ -4,3 +4,4 @@ public/audio/soundtrack.wav
 # voice recordings stay local (personal voice)
 audio/raw/
 audio/vo/
+audio/raw_model/
