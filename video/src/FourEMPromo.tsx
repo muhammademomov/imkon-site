@@ -132,8 +132,8 @@ const Captions: React.FC = () => {
   const chunk = lineWords.slice(chunkStart, chunkStart + 3);
   const enter = sp(f - chunk[0].start + 2, fps, 12, 220);
   return (
-    <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 290, pointerEvents: 'none' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 4px', maxWidth: 980, transform: `scale(${0.85 + 0.15 * enter})`, opacity: enter }}>
+    <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 560, paddingRight: 90, pointerEvents: 'none' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 4px', maxWidth: 840, transform: `scale(${0.85 + 0.15 * enter})`, opacity: enter }}>
         {chunk.map((w) => {
           const active = f >= w.start - 1;
           const now = f >= w.start - 1 && f < w.end;
@@ -186,7 +186,7 @@ const GhostTitle: React.FC<{ text: string; f: number; y?: number }> = ({ text, f
 const Heading: React.FC<{ n: string; title: string; f: number; size?: number }> = ({ n, title, f, size = 120 }) => {
   const { fps } = useVideoConfig();
   return (
-    <div style={{ position: 'absolute', top: 190, left: 80, right: 80, perspective: 900 }}>
+    <div style={{ position: 'absolute', top: 250, left: 80, right: 80, perspective: 900 }}>
       <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, letterSpacing: '0.2em', color: C.mint, opacity: lerp(f, 2, 10), transform: `translateX(${(1 - lerp(f, 2, 12)) * -40}px)` }}>
         {n} / 06
       </div>
@@ -695,7 +695,7 @@ const Process: React.FC = () => {
   const prog = interpolate(f, [stepAt(0), stepAt(STEPS.length - 1)], [0, 1], CL);
   return (
     <AbsoluteFill style={whip(f, L, 1, 1)}>
-      <div style={{ position: 'absolute', top: 200, left: 80, right: 80 }}>
+      <div style={{ position: 'absolute', top: 260, left: 80, right: 80 }}>
         <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 32, letterSpacing: '0.2em', color: C.mint, opacity: lerp(f, 2, 10) }}>КАК МЫ РАБОТАЕМ</div>
         <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 112, letterSpacing: '-0.05em', lineHeight: 1, color: C.white, marginTop: 14, clipPath: `inset(0 ${100 - lerp(f, 4, 22) * 100}% 0 0)` }}>
           От идеи
@@ -749,11 +749,11 @@ const Cta: React.FC = () => {
       <div style={{ transform: `translateY(-260px) scale(${(0.5 + 0.5 * logo) * hitScale})`, fontFamily: DISPLAY, fontWeight: 700, fontSize: 250, letterSpacing: '-0.06em', lineHeight: 1, color: C.white, textShadow: `0 0 80px ${C.mint}66`, opacity: Math.min(1, logo * 1.5) }}>
         Four<span style={{ color: C.mint }}>EM</span>
       </div>
-      <div style={{ position: 'absolute', top: 1010, left: 0, right: 0, textAlign: 'center', fontFamily: DISPLAY, fontWeight: 700, fontSize: 84, lineHeight: 1.05, letterSpacing: '-0.04em' }}>
+      <div style={{ position: 'absolute', top: 870, left: 0, right: 0, textAlign: 'center', fontFamily: DISPLAY, fontWeight: 700, fontSize: 84, lineHeight: 1.05, letterSpacing: '-0.04em' }}>
         <div style={{ color: C.white, clipPath: `inset(0 ${100 - tag1 * 100}% 0 0)` }}>Больше возможностей.</div>
         <div style={{ color: C.mint, clipPath: `inset(0 ${100 - tag2 * 100}% 0 0)` }}>Меньше ручной работы.</div>
       </div>
-      <div style={{ position: 'absolute', top: 1290, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30 }}>
+      <div style={{ position: 'absolute', top: 1100, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30 }}>
         <div style={{ position: 'relative', padding: '34px 64px', borderRadius: 999, background: C.mint, color: C.ink, fontFamily: BODY, fontWeight: 700, fontSize: 52, display: 'flex', alignItems: 'center', gap: 22, transform: `scale(${(0.5 + 0.5 * btn) * (1 + 0.04 * Math.exp(-beatK * 6) * (f > CTA_BTN ? 1 : 0))})`, opacity: btn, boxShadow: `0 0 ${60 + 40 * Math.exp(-beatK * 5)}px ${C.mint}88` }}>
           {f > CTA_BTN + 8 && [0, 1].map((k) => {
             const r = (((f - CTA_BTN - 8) / 30 + k * 0.5) % 1);
