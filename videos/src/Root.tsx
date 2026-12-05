@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {DEFAULT_TIMING, FPS, ServiceProps, ServiceVideo, Timing, totalFrames} from './kit';
 import durations from '../voice/durations.json';
+import {Pendulum, PENDULUM_FRAMES} from './Pendulum';
 
 type Text = Pick<ServiceProps, 'tag' | 'hook' | 'title' | 'benefits' | 'cta' | 'screen'>;
 type VoiceLen = {hook: number; main: number; cta: number};
@@ -121,6 +122,8 @@ const timingFor = (v?: VoiceLen): Timing => {
 
 export const RemotionRoot: React.FC = () => (
 	<>
+		<Composition id="Pendulum" component={Pendulum} durationInFrames={PENDULUM_FRAMES} fps={FPS} width={1080} height={1920}
+			defaultProps={{question: ['ТИҶОРАТ', 'ДОРЕД?'], questionSub: ['Дар ҷустуҷӯи', 'сайт · бот · CRM · карго?'], brandSub: ['Студияи рақамӣ', 'барои тиҷорати шумо']}} />
 		{videos.map(({id, ...props}) => (
 			<Composition key={id} id={id} component={ServiceVideo} durationInFrames={totalFrames(DEFAULT_TIMING)} fps={FPS} width={1080} height={1920}
 				defaultProps={{...props, lang: 'ru' as const, timing: DEFAULT_TIMING, voice: null, music: true}} />
