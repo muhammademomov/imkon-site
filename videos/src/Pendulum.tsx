@@ -20,6 +20,8 @@ export type PendulumProps = {
 	question: string[];
 	questionSub: string[];
 	brandSub: string[];
+	/** Optional: a new question on every swing. It changes while the brand fills the screen. */
+	slides?: {q: string[]; sub: string[]}[];
 };
 
 const angleAt = (f: number) => AMP * Math.cos((2 * Math.PI * f) / PERIOD);
@@ -126,8 +128,10 @@ const BrandLayer: React.FC<{subLines: string[]}> = ({subLines}) => (
 	</AbsoluteFill>
 );
 
-export const Pendulum: React.FC<PendulumProps> = ({question, questionSub, brandSub}) => {
+export const Pendulum: React.FC<PendulumProps> = ({question, questionSub, brandSub, slides}) => {
 	const f = useCurrentFrame();
+	// Swap at the left end of each swing (f = 36, 108, ...), when the question is hidden.
+	const slide = slides?.length ? slides[Math.floor((f + PERIOD / 2) / PERIOD) % slides.length] : {q: question, sub: questionSub};
 	const {durationInFrames} = useVideoConfig();
 	const a = angleAt(f);
 	const sin = Math.sin(a);
@@ -150,7 +154,7 @@ export const Pendulum: React.FC<PendulumProps> = ({question, questionSub, brandS
 			<Rings />
 			<Header />
 			<AbsoluteFill style={{clipPath: leftClip}}>
-				<QuestionLayer lines={question} subLines={questionSub} />
+				<QuestionLayer lines={slide.q} subLines={slide.sub} />
 			</AbsoluteFill>
 			<AbsoluteFill style={{clipPath: rightClip}}>
 				<BrandLayer subLines={brandSub} />

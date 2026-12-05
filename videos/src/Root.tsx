@@ -124,6 +124,17 @@ export const RemotionRoot: React.FC = () => (
 	<>
 		<Composition id="Pendulum" component={Pendulum} durationInFrames={PENDULUM_FRAMES} fps={FPS} width={1080} height={1920}
 			defaultProps={{question: ['ТИҶОРАТ', 'ДОРЕД?'], questionSub: ['Дар ҷустуҷӯи', 'сайт · бот · CRM · карго?'], brandSub: ['Студияи рақамӣ', 'барои тиҷорати шумо']}} />
+		<Composition id="PendulumLozim" component={Pendulum} durationInFrames={PENDULUM_FRAMES} fps={FPS} width={1080} height={1920}
+			defaultProps={{
+				question: [], questionSub: [], brandSub: ['Ҳамаашро', 'мо месозем'],
+				slides: [
+					{q: ['САЙТ', 'ЛОЗИМ?'], sub: ['Мағоза · каталог', 'пардохти онлайн']},
+					{q: ['БОТ', 'ЛОЗИМ?'], sub: ['Фармоиш · сабт', 'хабар дар Telegram']},
+					{q: ['CRM', 'ЛОЗИМ?'], sub: ['Ҳамаи мизоҷон', 'дар як ҷо']},
+					{q: ['КАРГО', 'ЛОЗИМ?'], sub: ['Пайгирии бор', 'вазн · нарх']},
+					{q: ['БАРНОМА', 'ЛОЗИМ?'], sub: ['Даромад ва ҳисобот', 'дар телефон']},
+				],
+			}} />
 		{videos.map(({id, ...props}) => (
 			<Composition key={id} id={id} component={ServiceVideo} durationInFrames={totalFrames(DEFAULT_TIMING)} fps={FPS} width={1080} height={1920}
 				defaultProps={{...props, lang: 'ru' as const, timing: DEFAULT_TIMING, voice: null, music: true}} />
