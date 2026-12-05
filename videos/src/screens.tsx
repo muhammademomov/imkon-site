@@ -1,22 +1,24 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {AppBar, C, fmt, prog, Toast} from './kit';
+import {useT} from './i18n';
 
 /* All screens run on the Main sequence's local frame (phone lands around frame 20). */
 
 /* 1. Сайты и интернет-магазины */
 export const ShopScreen: React.FC = () => {
 	const f = useCurrentFrame();
+	const t = useT();
 	const items = [
-		{n: 'Сумка Mira', p: 340, c: '#E9D8C4'},
-		{n: 'Кеды Aero', p: 520, c: '#CFE3DA'},
-		{n: 'Часы Nord', p: 780, c: '#D9DCE6'},
-		{n: 'Парфюм Lale', p: 290, c: '#EBD3D6'},
+		{n: t('Сумка Mira'), p: 340, c: '#E9D8C4'},
+		{n: t('Кеды Aero'), p: 520, c: '#CFE3DA'},
+		{n: t('Часы Nord'), p: 780, c: '#D9DCE6'},
+		{n: t('Парфюм Lale'), p: 290, c: '#EBD3D6'},
 	];
 	const scroll = interpolate(f, [120, 170], [0, -150], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 	const tapped = f > 70;
 	const cart = f > 78 ? (f > 150 ? 2 : 1) : 0;
-	const cats = ['Все', 'Сумки', 'Обувь', 'Часы'];
+	const cats = [t('Все'), t('Сумки'), t('Обувь'), t('Часы')];
 	return (
 		<div style={{position: 'absolute', inset: 0, background: C.paper}}>
 			<div style={{padding: '78px 30px 18px', background: C.white, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
@@ -47,7 +49,7 @@ export const ShopScreen: React.FC = () => {
 					);
 				})}
 			</div>
-			<Toast at={190} icon="🛒" title="Новый заказ · 630 с." text="Фарида · оплачено онлайн" />
+			<Toast at={190} icon="🛒" title={t('Новый заказ · 630 с.')} text={t('Фарида · оплачено онлайн')} />
 		</div>
 	);
 };
@@ -55,13 +57,14 @@ export const ShopScreen: React.FC = () => {
 /* 2. Telegram-боты */
 export const BotScreen: React.FC = () => {
 	const f = useCurrentFrame();
+	const t = useT();
 	type Msg = {at: number; me?: boolean; text: string; buttons?: string[]; pick?: number};
 	const msgs: Msg[] = [
-		{at: 22, me: true, text: 'Здравствуйте! Хочу записаться на стрижку'},
-		{at: 48, text: 'Здравствуйте, Рустам! 👋 Выберите удобное время на завтра:', buttons: ['10:00', '12:30', '15:00', '18:00'], pick: 2},
+		{at: 22, me: true, text: t('Здравствуйте! Хочу записаться на стрижку')},
+		{at: 48, text: t('Здравствуйте, Рустам! 👋 Выберите удобное время на завтра:'), buttons: ['10:00', '12:30', '15:00', '18:00'], pick: 2},
 		{at: 112, me: true, text: '15:00'},
-		{at: 136, text: 'Готово ✅ Вы записаны на завтра в 15:00. Мастер — Аброр. Напомню за час до визита.'},
-		{at: 196, me: true, text: 'Спасибо! 🙏'},
+		{at: 136, text: t('Готово ✅ Вы записаны на завтра в 15:00. Мастер — Аброр. Напомню за час до визита.')},
+		{at: 196, me: true, text: t('Спасибо! 🙏')},
 	];
 	const typing = (f > 34 && f < 48) || (f > 120 && f < 136);
 	const shown = msgs.filter((m) => f >= m.at);
@@ -71,7 +74,7 @@ export const BotScreen: React.FC = () => {
 				<div style={{width: 70, height: 70, borderRadius: 35, background: C.jade, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: C.display, fontWeight: 800, fontSize: 30}}>B</div>
 				<div>
 					<div style={{fontWeight: 700, fontSize: 30}}>Barber Bot</div>
-					<div style={{fontSize: 22, color: typing ? C.jade : C.mute}}>{typing ? 'печатает…' : 'бот · онлайн'}</div>
+					<div style={{fontSize: 22, color: typing ? C.jade : C.mute}}>{typing ? t('печатает…') : t('бот · онлайн')}</div>
 				</div>
 			</div>
 			<div style={{position: 'absolute', left: 0, right: 0, bottom: 110, padding: '0 22px', display: 'flex', flexDirection: 'column', gap: 16}}>
@@ -102,10 +105,10 @@ export const BotScreen: React.FC = () => {
 				) : null}
 			</div>
 			<div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 100, background: C.white, display: 'flex', alignItems: 'center', padding: '0 26px', gap: 16}}>
-				<div style={{flex: 1, height: 60, borderRadius: 30, background: C.paper, color: C.mute, fontSize: 25, display: 'flex', alignItems: 'center', paddingLeft: 26}}>Сообщение</div>
+				<div style={{flex: 1, height: 60, borderRadius: 30, background: C.paper, color: C.mute, fontSize: 25, display: 'flex', alignItems: 'center', paddingLeft: 26}}>{t('Сообщение')}</div>
 				<div style={{width: 60, height: 60, borderRadius: 30, background: C.jade}} />
 			</div>
-			<Toast at={160} icon="📅" title="Новая запись" text="Рустам · завтра 15:00 · Аброр" />
+			<Toast at={160} icon="📅" title={t('Новая запись')} text={t('Рустам · завтра 15:00 · Аброр')} />
 		</div>
 	);
 };
@@ -113,19 +116,20 @@ export const BotScreen: React.FC = () => {
 /* 3. CRM и автоматизация */
 export const CrmScreen: React.FC = () => {
 	const f = useCurrentFrame();
+	const t = useT();
 	const cols = [
-		{t: 'Новые', c: C.gold},
-		{t: 'В работе', c: C.jade2},
-		{t: 'Оплачено', c: C.jade},
+		{t: t('Новые'), c: C.gold},
+		{t: t('В работе'), c: C.jade2},
+		{t: t('Оплачено'), c: C.jade},
 	];
 	// deals: [name, sum, column changes at frames]
 	const deals = [
-		{n: 'Малика', s: 4200, src: 'Instagram', moves: [70, 160]},
-		{n: 'ООО «Сино»', s: 12800, src: 'Сайт', moves: [110]},
-		{n: 'Далер', s: 1900, src: 'Telegram', moves: [200]},
-		{n: 'Нигина', s: 6500, src: 'Звонок', moves: [] as number[]},
-		{n: 'Фаррух', s: 3300, src: 'Instagram', moves: [] as number[], appear: 120},
-		{n: 'Зарина', s: 2700, src: 'Сайт', moves: [] as number[], appear: 215},
+		{n: t('Малика'), s: 4200, src: 'Instagram', moves: [70, 160]},
+		{n: t('ООО «Сино»'), s: 12800, src: t('Сайт'), moves: [110]},
+		{n: t('Далер'), s: 1900, src: 'Telegram', moves: [200]},
+		{n: t('Нигина'), s: 6500, src: t('Звонок'), moves: [] as number[]},
+		{n: t('Фаррух'), s: 3300, src: 'Instagram', moves: [] as number[], appear: 120},
+		{n: t('Зарина'), s: 2700, src: t('Сайт'), moves: [] as number[], appear: 215},
 	];
 	const start = [0, 0, 1, 2, 0, 0];
 	const colOf = (i: number) => start[i] + deals[i].moves.filter((m) => f >= m + 14).length;
@@ -135,14 +139,14 @@ export const CrmScreen: React.FC = () => {
 	const colW = 178;
 	return (
 		<div style={{position: 'absolute', inset: 0, background: C.paper}}>
-			<AppBar title="Заявки" sub="Все каналы в одном месте" />
+			<AppBar title={t('Заявки')} sub={t('Все каналы в одном месте')} />
 			<div style={{display: 'flex', gap: 14, padding: '20px 22px 8px'}}>
 				<div style={{flex: 1, background: C.ink, color: C.white, borderRadius: 22, padding: '16px 20px'}}>
-					<div style={{fontSize: 21, color: '#ffffff99'}}>Оплачено сегодня</div>
+					<div style={{fontSize: 21, color: '#ffffff99'}}>{t('Оплачено сегодня')}</div>
 					<div style={{fontFamily: C.display, fontWeight: 800, fontSize: 40, color: C.mint}}>{fmt(paidAnim)} с.</div>
 				</div>
 				<div style={{width: 170, background: C.white, borderRadius: 22, padding: '16px 20px'}}>
-					<div style={{fontSize: 21, color: C.mute}}>Потеряно</div>
+					<div style={{fontSize: 21, color: C.mute}}>{t('Потеряно')}</div>
 					<div style={{fontFamily: C.display, fontWeight: 800, fontSize: 40}}>0</div>
 				</div>
 			</div>
@@ -172,7 +176,7 @@ export const CrmScreen: React.FC = () => {
 					);
 				})}
 			</div>
-			<Toast at={150} icon="🧾" title="Счёт отправлен автоматически" text="ООО «Сино» · 12 800 с." />
+			<Toast at={150} icon="🧾" title={t('Счёт отправлен автоматически')} text={t('ООО «Сино» · 12 800 с.')} />
 		</div>
 	);
 };
@@ -180,17 +184,18 @@ export const CrmScreen: React.FC = () => {
 /* 4. Склад и учёт */
 export const StockScreen: React.FC = () => {
 	const f = useCurrentFrame();
+	const t = useT();
 	const rows = [
-		{n: 'Парацетамол 500 мг', b: '0425', e: '04.2027', q: 1240, d: 860},
-		{n: 'Ибупрофен 200 мг', b: '0311', e: '01.2027', q: 860, d: 610},
-		{n: 'Амоксициллин 250', b: '0198', e: '12.2026', q: 410, d: 380, warn: true},
-		{n: 'Цетиризин 10 мг', b: '0507', e: '09.2027', q: 970, d: 820},
-		{n: 'Витамин C 500', b: '0466', e: '06.2027', q: 1520, d: 1180},
+		{n: t('Парацетамол 500 мг'), b: '0425', e: '04.2027', q: 1240, d: 860},
+		{n: t('Ибупрофен 200 мг'), b: '0311', e: '01.2027', q: 860, d: 610},
+		{n: t('Амоксициллин 250'), b: '0198', e: '12.2026', q: 410, d: 380, warn: true},
+		{n: t('Цетиризин 10 мг'), b: '0507', e: '09.2027', q: 970, d: 820},
+		{n: t('Витамин C 500'), b: '0466', e: '06.2027', q: 1520, d: 1180},
 	];
 	const ship = prog(f, 70, 170);
 	return (
 		<div style={{position: 'absolute', inset: 0, background: C.paper}}>
-			<AppBar title="Склад · партии" sub="Остатки обновляются сами" />
+			<AppBar title={t('Склад · партии')} sub={t('Остатки обновляются сами')} />
 			<div style={{padding: '18px 22px 0', display: 'flex', flexDirection: 'column', gap: 12}}>
 				{rows.map((r, i) => {
 					const p = prog(f, 16 + i * 7, 34 + i * 7);
@@ -200,11 +205,11 @@ export const StockScreen: React.FC = () => {
 						<div key={r.b} style={{opacity: p, transform: `translateX(${(1 - p) * 60}px)`, background: C.white, borderRadius: 22, padding: '16px 20px', border: `3px solid ${warnOn ? C.red : 'transparent'}`}}>
 							<div style={{display: 'flex', justifyContent: 'space-between', fontSize: 25, fontWeight: 700}}>
 								<span>{r.n}</span>
-								<span style={{fontFamily: C.display}}>{fmt(q)} шт.</span>
+								<span style={{fontFamily: C.display}}>{fmt(q)} {t('шт.')}</span>
 							</div>
 							<div style={{display: 'flex', justifyContent: 'space-between', fontSize: 20, color: C.mute, marginTop: 4}}>
-								<span>Партия {r.b} · годен до {r.e}</span>
-								<span style={{color: warnOn ? C.red : C.jade, fontWeight: 700}}>{warnOn ? 'Истекает' : 'Годен'}</span>
+								<span>{t('Партия')} {r.b} · {t('годен до')} {r.e}</span>
+								<span style={{color: warnOn ? C.red : C.jade, fontWeight: 700}}>{warnOn ? t('Истекает') : t('Годен')}</span>
 							</div>
 							<div style={{height: 10, borderRadius: 5, background: C.paper2, marginTop: 10, overflow: 'hidden'}}>
 								<div style={{height: '100%', width: `${(q / 1600) * 100}%`, background: warnOn ? C.red : C.jade, borderRadius: 5}} />
@@ -215,14 +220,14 @@ export const StockScreen: React.FC = () => {
 			</div>
 			<div style={{margin: '16px 22px', background: C.ink, color: C.white, borderRadius: 24, padding: '18px 22px', opacity: prog(f, 60, 76)}}>
 				<div style={{display: 'flex', justifyContent: 'space-between', fontSize: 24, fontWeight: 600}}>
-					<span>Отгрузка · Аптека №14</span>
-					<span style={{color: C.mint}}>{Math.round(ship * 38)} из 38</span>
+					<span>{t('Отгрузка · Аптека №14')}</span>
+					<span style={{color: C.mint}}>{Math.round(ship * 38)} {t('из')} 38</span>
 				</div>
 				<div style={{height: 12, borderRadius: 6, background: '#ffffff22', marginTop: 12}}>
 					<div style={{height: '100%', width: `${ship * 100}%`, background: C.mint, borderRadius: 6}} />
 				</div>
 			</div>
-			<Toast at={196} icon="⚠️" title="Срок годности истекает" text="Амоксициллин · партия 0198 · 30 дней" />
+			<Toast at={196} icon="⚠️" title={t('Срок годности истекает')} text={t('Амоксициллин · партия 0198 · 30 дней')} />
 		</div>
 	);
 };
@@ -230,11 +235,12 @@ export const StockScreen: React.FC = () => {
 /* 5. Карго и логистика */
 export const CargoScreen: React.FC = () => {
 	const f = useCurrentFrame();
+	const t = useT();
 	const stops = [
-		{c: 'Иу', s: 'Принято на складе', at: 20},
-		{c: 'Урумчи', s: 'Отправлено', at: 70},
-		{c: 'Граница', s: 'Таможня пройдена', at: 120},
-		{c: 'Душанбе', s: 'Можно забирать', at: 175},
+		{c: t('Иу'), s: t('Принято на складе'), at: 20},
+		{c: t('Урумчи'), s: t('Отправлено'), at: 70},
+		{c: t('Граница'), s: t('Таможня пройдена'), at: 120},
+		{c: t('Душанбе'), s: t('Можно забирать'), at: 175},
 	];
 	const pos = interpolate(f, [20, 70, 120, 175], [0, 1, 2, 3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 	const kg = interpolate(f, [30, 70], [0, 12.4], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
@@ -246,13 +252,13 @@ export const CargoScreen: React.FC = () => {
 		[455, 80],
 	];
 	const seg = Math.min(2, Math.floor(pos));
-	const t = pos - seg;
-	const px = pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * t;
-	const py = pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * t;
+	const segT = pos - seg;
+	const px = pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * segT;
+	const py = pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * segT;
 	const path = `M${pts.map((p) => p.join(' ')).join(' L')}`;
 	return (
 		<div style={{position: 'absolute', inset: 0, background: C.paper}}>
-			<AppBar title="Посылка FM-20481" sub="Кроссовки · 2 места" />
+			<AppBar title={t('Посылка FM-20481')} sub={t('Кроссовки · 2 места')} />
 			<div style={{margin: '18px 22px', height: 300, borderRadius: 26, background: C.ink, position: 'relative', overflow: 'hidden'}}>
 				<svg width={mapW + 20} height={300} style={{position: 'absolute', left: 10, top: 0}}>
 					{Array.from({length: 12}).map((_, i) => (
@@ -272,9 +278,9 @@ export const CargoScreen: React.FC = () => {
 			</div>
 			<div style={{display: 'flex', gap: 12, margin: '0 22px'}}>
 				{[
-					['Вес', `${kg.toFixed(1).replace('.', ',')} кг`],
-					['Объём', '0,08 м³'],
-					['К оплате', `${fmt(kg * 28)} с.`],
+					[t('Вес'), `${kg.toFixed(1).replace('.', ',')} кг`],
+					[t('Объём'), t('0,08 м³')],
+					[t('К оплате'), `${fmt(kg * 28)} с.`],
 				].map(([k, v]) => (
 					<div key={k} style={{flex: 1, background: C.white, borderRadius: 20, padding: '14px 16px'}}>
 						<div style={{fontSize: 20, color: C.mute}}>{k}</div>
@@ -299,7 +305,7 @@ export const CargoScreen: React.FC = () => {
 					);
 				})}
 			</div>
-			<Toast at={182} icon="📦" title="Ваша посылка в Душанбе" text="Можно забирать · склад на Рудаки" />
+			<Toast at={182} icon="📦" title={t('Ваша посылка в Душанбе')} text={t('Можно забирать · склад на Рудаки')} />
 		</div>
 	);
 };
@@ -307,22 +313,23 @@ export const CargoScreen: React.FC = () => {
 /* 6. Приложения и отчёты */
 export const DashScreen: React.FC = () => {
 	const f = useCurrentFrame();
+	const t = useT();
 	const rev = interpolate(f, [20, 120], [0, 48650], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 	const bars = [42, 58, 51, 70, 64, 88, 96];
-	const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+	const days = [t('Пн'), t('Вт'), t('Ср'), t('Чт'), t('Пт'), t('Сб'), t('Вс')];
 	const line = [20, 34, 28, 46, 52, 49, 68, 74, 70, 88];
 	const lp = prog(f, 120, 200);
 	const lineD = line.map((v, i) => `${i === 0 ? 'M' : 'L'}${20 + i * 56} ${170 - v * 1.6}`).join(' ');
 	return (
 		<div style={{position: 'absolute', inset: 0, background: C.ink, color: C.white}}>
-			<AppBar title="Добрый вечер, Сино" sub="Сегодня · все филиалы" dark />
+			<AppBar title={t('Добрый вечер, Сино')} sub={t('Сегодня · все филиалы')} dark />
 			<div style={{margin: '20px 22px', borderRadius: 28, padding: '22px 26px', background: `linear-gradient(135deg, ${C.jade}, ${C.jade2})`}}>
-				<div style={{fontSize: 23, color: '#ffffffcc'}}>Выручка за день</div>
+				<div style={{fontSize: 23, color: '#ffffffcc'}}>{t('Выручка за день')}</div>
 				<div style={{fontFamily: C.display, fontWeight: 800, fontSize: 68, letterSpacing: -2}}>{fmt(rev)} с.</div>
-				<div style={{fontSize: 23, color: C.mint, fontWeight: 700, opacity: prog(f, 110, 125)}}>▲ 18% к прошлой неделе</div>
+				<div style={{fontSize: 23, color: C.mint, fontWeight: 700, opacity: prog(f, 110, 125)}}>{t('▲ 18% к прошлой неделе')}</div>
 			</div>
 			<div style={{margin: '0 22px', borderRadius: 28, padding: '20px 22px', background: C.ink3}}>
-				<div style={{fontSize: 23, color: '#ffffff99', marginBottom: 14}}>Продажи за неделю</div>
+				<div style={{fontSize: 23, color: '#ffffff99', marginBottom: 14}}>{t('Продажи за неделю')}</div>
 				<div style={{display: 'flex', alignItems: 'flex-end', gap: 16, height: 200}}>
 					{bars.map((b, i) => {
 						const p = prog(f, 40 + i * 8, 70 + i * 8);
@@ -337,8 +344,8 @@ export const DashScreen: React.FC = () => {
 			</div>
 			<div style={{display: 'flex', gap: 12, margin: '16px 22px'}}>
 				{[
-					['Чеков', fmt(interpolate(f, [20, 120], [0, 312], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}))],
-					['Средний чек', `${fmt(interpolate(f, [20, 120], [0, 156], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}))} с.`],
+					[t('Чеков'), fmt(interpolate(f, [20, 120], [0, 312], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}))],
+					[t('Средний чек'), `${fmt(interpolate(f, [20, 120], [0, 156], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}))} с.`],
 				].map(([k, v]) => (
 					<div key={k} style={{flex: 1, background: C.ink3, borderRadius: 22, padding: '16px 20px'}}>
 						<div style={{fontSize: 21, color: '#ffffff88'}}>{k}</div>
@@ -347,12 +354,12 @@ export const DashScreen: React.FC = () => {
 				))}
 			</div>
 			<div style={{margin: '0 22px', borderRadius: 28, padding: '18px 22px', background: C.ink3}}>
-				<div style={{fontSize: 23, color: '#ffffff99'}}>Новые клиенты</div>
+				<div style={{fontSize: 23, color: '#ffffff99'}}>{t('Новые клиенты')}</div>
 				<svg width={540} height={180}>
 					<path d={lineD} stroke={C.mint} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${lp} 1`} />
 				</svg>
 			</div>
-			<Toast at={200} icon="📈" title="Рекорд продаж за неделю" text="Филиал на Рудаки · +26%" />
+			<Toast at={200} icon="📈" title={t('Рекорд продаж за неделю')} text={t('Филиал на Рудаки · +26%')} />
 		</div>
 	);
 };

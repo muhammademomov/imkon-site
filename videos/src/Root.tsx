@@ -1,8 +1,12 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {DURATION, FPS, ServiceProps, ServiceVideo} from './kit';
+import {DEFAULT_TIMING, FPS, ServiceProps, ServiceVideo, Timing, totalFrames} from './kit';
+import durations from '../voice/durations.json';
 
-export const videos: (ServiceProps & {id: string})[] = [
+type Text = Pick<ServiceProps, 'tag' | 'hook' | 'title' | 'benefits' | 'cta' | 'screen'>;
+type VoiceLen = {hook: number; main: number; cta: number};
+
+export const videos: (Text & {id: string})[] = [
 	{
 		id: 'Sites',
 		tag: 'Сайты',
@@ -59,10 +63,75 @@ export const videos: (ServiceProps & {id: string})[] = [
 	},
 ];
 
+/** Tajik on-screen texts. */
+const tj: Record<string, Omit<Text, 'screen'>> = {
+	Sites: {
+		tag: 'Сайтҳо',
+		hook: ['Мағозае,', 'ки шабона', 'ҳам', 'кор мекунад'],
+		title: 'Каталог, сабад ва пардохт — дар телефони мизоҷ',
+		benefits: ['Каталог ва сабад дар чанд рӯз', 'Пардохти онлайн, фармоишҳо дар як ҷо', 'Дар телефон зуд кушода мешавад'],
+		cta: 'Сайте месозем, ки мефурӯшад',
+	},
+	Bots: {
+		tag: 'Телеграм-ботҳо',
+		hook: ['Ҷавоб', 'ба мизоҷ', 'дар як сония,', 'ҳатто нисфи шаб'],
+		title: 'Бот фармоиш мегирад ва мизоҷонро худаш сабт мекунад',
+		benefits: ['Сабт ва фармоиш шабонарӯзӣ', 'Хотиррасонӣ ва паёмҳо', 'Ҳар дархост — ба Telegram-и шумо'],
+		cta: 'Боти шуморо месозем',
+	},
+	CRM: {
+		tag: 'CRM',
+		hook: ['Ягон', 'дархост', 'дигар', 'гум намешавад'],
+		title: 'Instagram, сайт, зангҳо — ҳамаи мизоҷон дар як ҷо',
+		benefits: ['Дархостҳо аз ҳамаи каналҳо якҷо', 'Ҳисобнома ва ҳуҷҷатҳо худкор', 'Кӣ чӣ кор мекунад — намоён'],
+		cta: 'Фурӯшро ба тартиб меорем',
+	},
+	Warehouse: {
+		tag: 'Анбор ва ҳисоб',
+		hook: ['Анборе,', 'ки худаш', 'ҳисоб', 'мекунад'],
+		title: 'Бақия, партияҳо ва мӯҳлати истифода бе ҷадвал',
+		benefits: ['Воридот ва хароҷот дар вақти воқеӣ', 'Аз мӯҳлат пешакӣ огоҳ мекунад', 'Қарзҳо ва муқоиса бо шарикон'],
+		cta: 'Ҳар қуттиро ҳисоб мекунем',
+	},
+	Cargo: {
+		tag: 'Карго',
+		hook: ['Мизоҷ', 'худаш мебинад,', 'бори ӯ', 'дар куҷост'],
+		title: 'Аз анбор дар Чин то супоридан дар Душанбе',
+		benefits: ['Пайгирӣ ва ҳолат барои мизоҷон', 'Вазн ва нарх худкор ҳисоб мешавад', 'Зангҳои «борам куҷост?» камтар'],
+		cta: 'Каргои шуморо автоматӣ мекунем',
+	},
+	Apps: {
+		tag: 'Барномаҳо',
+		hook: ['Тамоми', 'тиҷорат', 'дар як', 'телефон'],
+		title: 'Даромад, фурӯш ва мизоҷон — дар кисаи соҳибкор',
+		benefits: ['Барномаи мобилӣ барои тиҷорати шумо', 'Ҳисобот худаш ҷамъ мешавад', 'Ҳамаи филиалҳо дар як экран'],
+		cta: 'Барномаи шуморо месозем',
+	},
+};
+
+/** Stretch sections so each voice line fits (durations are seconds, from voice/durations.json). */
+const timingFor = (v?: VoiceLen): Timing => {
+	if (!v) return DEFAULT_TIMING;
+	return {
+		hook: Math.max(DEFAULT_TIMING.hook, Math.ceil(8 + v.hook * FPS + 14)),
+		main: Math.max(DEFAULT_TIMING.main, Math.ceil(v.main * FPS + 28)),
+		cta: Math.max(DEFAULT_TIMING.cta, Math.ceil(10 + v.cta * FPS + 30)),
+	};
+};
+
 export const RemotionRoot: React.FC = () => (
 	<>
 		{videos.map(({id, ...props}) => (
-			<Composition key={id} id={id} component={ServiceVideo} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} defaultProps={props} />
+			<Composition key={id} id={id} component={ServiceVideo} durationInFrames={totalFrames(DEFAULT_TIMING)} fps={FPS} width={1080} height={1920}
+				defaultProps={{...props, lang: 'ru' as const, timing: DEFAULT_TIMING, voice: null, music: true}} />
 		))}
+		{videos.map(({id, screen}) => {
+			const v = (durations as Record<string, VoiceLen>)[id];
+			const timing = timingFor(v);
+			return (
+				<Composition key={id + '-TJ'} id={id + '-TJ'} component={ServiceVideo} durationInFrames={totalFrames(timing)} fps={FPS} width={1080} height={1920}
+					defaultProps={{...tj[id], screen, lang: 'tj' as const, timing, voice: v ? id : null, music: true}} />
+			);
+		})}
 	</>
 );

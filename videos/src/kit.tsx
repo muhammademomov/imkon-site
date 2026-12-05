@@ -1,7 +1,8 @@
 import React from 'react';
-import {AbsoluteFill, continueRender, delayRender, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, continueRender, delayRender, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {FONT_FACES} from './fonts';
 import {SCREENS, ScreenKey} from './screens';
+import {Lang, LangContext, useT} from './i18n';
 
 // Fonts are bundled in public/fonts so rendering needs no network.
 const fontHandle = delayRender('fonts');
@@ -36,9 +37,11 @@ export const C = {
 
 export const FPS = 30;
 export const DURATION = 450;
-const HOOK_END = 90;
-const MAIN_FROM = 84;
-const CTA_FROM = 360;
+
+/** Section lengths in frames. Defaults give 15 s; voiced videos stretch to fit the speech. */
+export type Timing = {hook: number; main: number; cta: number};
+export const DEFAULT_TIMING: Timing = {hook: 90, main: 270, cta: 90};
+export const totalFrames = (t: Timing) => t.hook + t.main + t.cta;
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 export const ease = Easing.bezier(0.2, 0.75, 0.15, 1);
@@ -80,9 +83,9 @@ const Brand: React.FC<{dark?: boolean; tag: string}> = ({dark, tag}) => (
 );
 
 /** Opening hook: big lines revealed word by word. */
-const Hook: React.FC<{lines: string[]; tag: string}> = ({lines, tag}) => {
+const Hook: React.FC<{lines: string[]; tag: string; len: number}> = ({lines, tag, len}) => {
 	const f = useCurrentFrame();
-	const out = prog(f, HOOK_END - 14, HOOK_END + 4);
+	const out = prog(f, len - 14, len + 4);
 	let i = 0;
 	return (
 		<AbsoluteFill style={{opacity: 1 - out, transform: `translateY(${-out * 80}px)`}}>
@@ -140,11 +143,11 @@ const Benefits: React.FC<{items: string[]}> = ({items}) => {
 };
 
 /** Main part: headline, phone with the live screen, benefits. */
-const Main: React.FC<{title: string; tag: string; benefits: string[]; Screen: React.FC}> = ({title, tag, benefits, Screen}) => {
+const Main: React.FC<{title: string; tag: string; benefits: string[]; Screen: React.FC; len: number}> = ({title, tag, benefits, Screen, len}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const enter = spring({frame: f, fps, config: {damping: 16, mass: 0.9}});
-	const out = prog(f, CTA_FROM - MAIN_FROM - 10, CTA_FROM - MAIN_FROM + 6);
+	const out = prog(f, len - 4, len + 12);
 	const t = prog(f, 4, 22);
 	return (
 		<AbsoluteFill style={{opacity: 1 - out}}>
@@ -163,6 +166,7 @@ const Main: React.FC<{title: string; tag: string; benefits: string[]; Screen: Re
 
 const Cta: React.FC<{line: string}> = ({line}) => {
 	const f = useCurrentFrame();
+	const t = useT();
 	const a = prog(f, 0, 18);
 	const b = prog(f, 14, 32);
 	const c = prog(f, 26, 44);
@@ -179,7 +183,7 @@ const Cta: React.FC<{line: string}> = ({line}) => {
 					<svg width="54" height="54" viewBox="0 0 24 24"><path fill={C.ink} d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z" /></svg>
 					@FourEM_bot
 				</div>
-				<div style={{marginTop: 40, opacity: c, fontFamily: C.body, fontSize: 36, color: '#ffffffaa'}}>Напишите — оценим задачу за сутки</div>
+				<div style={{marginTop: 40, opacity: c, fontFamily: C.body, fontSize: 36, color: '#ffffffaa'}}>{t('Напишите — оценим задачу за сутки')}</div>
 			</div>
 		</AbsoluteFill>
 	);
@@ -192,21 +196,56 @@ export type ServiceProps = {
 	benefits: string[];
 	cta: string;
 	screen: ScreenKey;
+	lang: Lang;
+	timing: Timing;
+	/** Folder in public/voice with hook.wav, main.wav, cta.wav, or null for no voice. */
+	voice: string | null;
+	music: boolean;
 };
 
-export const ServiceVideo: React.FC<ServiceProps> = ({tag, hook, title, benefits, cta, screen}) => (
-	<AbsoluteFill style={{background: C.paper}}>
-		<Sequence durationInFrames={HOOK_END + 6}>
-			<Hook lines={hook} tag={tag} />
-		</Sequence>
-		<Sequence from={MAIN_FROM} durationInFrames={CTA_FROM - MAIN_FROM + 8}>
-			<Main title={title} tag={tag} benefits={benefits} Screen={SCREENS[screen]} />
-		</Sequence>
-		<Sequence from={CTA_FROM}>
-			<Cta line={cta} />
-		</Sequence>
-	</AbsoluteFill>
-);
+const VOICE_DELAY = 8;
+
+export const ServiceVideo: React.FC<ServiceProps> = ({tag, hook, title, benefits, cta, screen, lang, timing, voice, music}) => {
+	const {durationInFrames} = useVideoConfig();
+	const mainFrom = timing.hook - 6;
+	const ctaFrom = timing.hook + timing.main;
+	// Music sits under the voice and fades out at the end.
+	const musicVolume = (f: number) => {
+		const base = voice ? 0.22 : 0.55;
+		const fadeIn = interpolate(f, [0, 12], [0, 1], clamp);
+		const fadeOut = interpolate(f, [durationInFrames - 40, durationInFrames - 2], [1, 0], clamp);
+		return base * fadeIn * fadeOut;
+	};
+	return (
+		<LangContext.Provider value={lang}>
+			<AbsoluteFill style={{background: C.paper}}>
+				<Sequence durationInFrames={timing.hook + 6}>
+					<Hook lines={hook} tag={tag} len={timing.hook} />
+				</Sequence>
+				<Sequence from={mainFrom} durationInFrames={ctaFrom - mainFrom + 14}>
+					<Main title={title} tag={tag} benefits={benefits} Screen={SCREENS[screen]} len={ctaFrom - mainFrom} />
+				</Sequence>
+				<Sequence from={ctaFrom}>
+					<Cta line={cta} />
+				</Sequence>
+				{music ? <Audio src={staticFile('music.wav')} volume={musicVolume} /> : null}
+				{voice ? (
+					<>
+						<Sequence from={VOICE_DELAY}>
+							<Audio src={staticFile(`voice/${voice}/hook.wav`)} />
+						</Sequence>
+						<Sequence from={mainFrom + 16}>
+							<Audio src={staticFile(`voice/${voice}/main.wav`)} />
+						</Sequence>
+						<Sequence from={ctaFrom + 10}>
+							<Audio src={staticFile(`voice/${voice}/cta.wav`)} />
+						</Sequence>
+					</>
+				) : null}
+			</AbsoluteFill>
+		</LangContext.Provider>
+	);
+};
 
 /* ---------- small UI helpers used inside screens ---------- */
 
